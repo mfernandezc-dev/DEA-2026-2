@@ -4,6 +4,14 @@
 
 TechStore reutiliza el catálogo, la interfaz React y el módulo heredado de Lab13-DEA desde el commit `9a8d316`. Incluye ingreso por token, carrito persistente, creación de pedidos con actualización de stock e historial de compras.
 
+## Arquitectura y tecnologías
+
+| Capa | Tecnologías | Responsabilidad |
+|---|---|---|
+| Interfaz | React, Vite y Axios | Navegación, sesión, catálogo y carrito compartido con Context API y `localStorage`. |
+| API y administración | Django, Django REST Framework y Django Admin | Autenticación por token, permisos del catálogo y gestión de pedidos. |
+| Persistencia | SQLite | Inventario, pedidos y precios históricos. El servidor valida el stock y aplica el descuento en una transacción. |
+
 ## Requisitos
 
 - Python 3.14 y Node.js 24 con npm.
@@ -78,6 +86,48 @@ El servidor toma los precios del catálogo y aplica todos los descuentos de stoc
 
 Las lecturas de productos y categorías son públicas. Sus operaciones de escritura requieren una cuenta de personal. Django devuelve `409` al intentar eliminar un producto asociado a un pedido.
 
+## Funcionalidades y evidencias visuales
+
+### Pedidos en Django Admin
+
+El personal puede consultar los datos del pedido y revisar sus líneas, cantidades y precios históricos en el mismo formulario.
+
+![Pedido con dos líneas y total en Django Admin](evidencias/02-admin-pedido.png)
+
+### Ingreso e identidad del usuario
+
+La API devuelve `200` con la identidad y el token al autenticar una cuenta activa. La captura conserva el valor del token oculto.
+
+![Ingreso exitoso en la API con el token oculto](evidencias/03-login-exitoso.png)
+
+React muestra la identidad en la cabecera. Después del ingreso, el usuario vuelve a la ruta protegida que solicitó, en este caso **Mis pedidos**.
+
+![Usuario cliente01 identificado en la cabecera de Mis pedidos](evidencias/06-identidad-usuario.png)
+
+### Carrito compartido y persistente
+
+Los productos agregados desde el catálogo y el detalle aparecen en el mismo carrito. La cabecera muestra tres unidades y el resumen presenta sus subtotales y un total provisional de **S/ 7,398.80**.
+
+![Carrito compartido con dos líneas y tres unidades](evidencias/08-carrito-compartido.png)
+
+Después de ajustar las cantidades y recargar, se conservaron las cinco unidades y el total provisional de **S/ 12,497.70**.
+
+![Carrito restaurado tras recargar con cinco unidades y el mismo total](evidencias/09-carrito-persistente.png)
+
+### Creación del pedido e historial
+
+Al confirmar la compra, el servidor creó un pedido pendiente. **Mis pedidos** muestra la fecha, las cantidades, los precios históricos y el total definitivo de **S/ 7,398.80**.
+
+![Pedido pendiente con sus dos líneas y el total definitivo](evidencias/10-pedido-creado.png)
+
+### Rechazo por stock insuficiente
+
+Cuando otro comprador adquirió la última unidad, la API devolvió `409`. React mostró el aviso y mantuvo el producto en el carrito.
+
+![Confirmación de compra con error de stock y una unidad conservada en el carrito](evidencias/12-stock-insuficiente-interfaz.png)
+
+El [entregable completo](ENTREGABLE-LAB14.md) reúne las 13 evidencias y los casos de prueba de cada paso.
+
 ## Verificación
 
 ```powershell
@@ -103,5 +153,7 @@ npm run test:integration:fixture
 ```
 
 Las suites de integración requieren los puertos de Lab14 y pueden crear y eliminar registros temporales. Para las regresiones del CRUD de catálogo, define `LAB14_TEST_STAFF_TOKEN` en la sesión de prueba con el token de una cuenta de personal de Lab14. Las capturas y los informes de pruebas están desactivados por defecto.
+
+La regresión final registró **113 pruebas de Django, 69 de Node y 48 comprobaciones de integración y navegador**. También se verificó la compilación de React.
 
 El [entregable](ENTREGABLE-LAB14.md) reúne los 13 pasos, resultados, evidencias y responsabilidades de React y Django. La prueba de última unidad obtuvo `201` y `409` con stock final cero. Las cinco rondas con dos conexiones independientes obtuvieron el mismo resultado por ronda. El paso 13 documenta el procedimiento de publicación y la comprobación del enlace para la entrega en el campus virtual.
